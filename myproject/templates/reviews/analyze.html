@@ -1,0 +1,450 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis Result</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR (matching front page) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 18px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo span {
+            color: #e67e22;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #e67e22;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .results-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 120px 20px 40px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #e67e22;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+
+        .back-btn:hover {
+            color: #f39c12;
+        }
+
+        /* --- RESULT CARD --- */
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 40px;
+            border: 2px solid rgba(230, 126, 34, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Sentiment-specific border colors */
+        .sentiment-positive {
+            border-color: #10b981 !important;
+        }
+        .sentiment-negative {
+            border-color: #ef4444 !important;
+        }
+        .sentiment-neutral {
+            border-color: #f59e0b !important;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .sentiment-icon {
+            font-size: 56px;
+        }
+
+        .sentiment-text h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            margin: 0 0 8px 0;
+        }
+
+        .confidence-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 8px;
+            width: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: #e67e22;
+            transition: width 1s ease;
+        }
+
+        /* Sentiment-specific confidence colors */
+        .sentiment-positive .confidence-fill { background: #10b981; }
+        .sentiment-negative .confidence-fill { background: #ef4444; }
+        .sentiment-neutral .confidence-fill { background: #f59e0b; }
+
+        .rating {
+            text-align: center;
+        }
+
+        .rating h3 {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .stars {
+            color: #fbbf24;
+            font-size: 26px;
+            letter-spacing: 2px;
+        }
+
+        .review-text {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 14px;
+            margin: 25px 0;
+            border-left: 4px solid #e67e22;
+        }
+
+        .review-text h4 {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .review-text p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #e2e8f0;
+        }
+
+        /* --- SCORES SECTION --- */
+        .scores {
+            margin-top: 25px;
+        }
+
+        .scores h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #e2e8f0;
+        }
+
+        .score-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+
+        .score-bar span {
+            min-width: 75px;
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .score-bar .bar {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .score-bar .bar div {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.8s ease;
+        }
+
+        /* Score bar colors - match sentiment */
+        .sentiment-positive .score-bar .bar div { background: #10b981; }
+        .sentiment-negative .score-bar .bar div { background: #ef4444; }
+        .sentiment-neutral .score-bar .bar div { background: #f59e0b; }
+
+        /* --- ACTION BUTTONS --- */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 140px;
+        }
+
+        .btn-primary {
+            background: #e67e22;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #d35400;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(230, 126, 34, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border-color: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.05);
+            border-color: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                gap: 15px;
+            }
+            .results-container {
+                padding: 100px 15px 30px;
+            }
+            .result-card {
+                padding: 25px;
+            }
+            .result-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .sentiment-icon {
+                font-size: 40px;
+            }
+            .sentiment-text h2 {
+                font-size: 24px;
+            }
+            .confidence-bar {
+                width: 100%;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .result-card {
+                padding: 20px;
+            }
+            .review-text {
+                padding: 15px;
+            }
+            .score-bar {
+                flex-wrap: wrap;
+            }
+            .score-bar span {
+                min-width: 60px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR (matching front page) ===== -->
+    <nav class="navbar">
+        <div class="logo">🍽️ Restaurant<span>Analyzer</span></div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard/">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="results-container">
+        <a href="/" class="back-btn"><i class="fas fa-arrow-left"></i> New Review</a>
+
+        <div class="result-card {{ result.sentiment|lower }}">
+            <div class="result-header">
+                <div>
+                    <div class="sentiment-icon">{{ result.sentiment_emoji }}</div>
+                    <div class="sentiment-text">
+                        <h2>{{ result.sentiment }} Sentiment</h2>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: {{ result.confidence }}%;"></div>
+                        </div>
+                        <p style="color:#94a3b8; font-size:14px; margin-top:5px;">Confidence: {{ result.confidence|floatformat:1 }}%</p>
+                    </div>
+                </div>
+                <div class="rating">
+                    <h3>Predicted Rating</h3>
+                    <div class="stars">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= result.predicted_rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span style="color:#94a3b8; font-size:14px;">{{ result.predicted_rating|floatformat:1 }}/5</span>
+                </div>
+            </div>
+
+            <div class="review-text">
+                <h4><i class="fas fa-quote-left" style="color:#e67e22; margin-right:8px;"></i>Original Review</h4>
+                <p>{{ result.original_review }}</p>
+            </div>
+
+            <div class="scores">
+                <h4><i class="fas fa-chart-pie" style="color:#e67e22; margin-right:10px;"></i>Sentiment Scores</h4>
+
+                <div class="score-bar">
+                    <span>Positive</span>
+                    <div class="bar"><div style="width: {{ result.vader_scores.positive }}%;"></div></div>
+                    <span>{{ result.vader_scores.positive }}%</span>
+                </div>
+
+                <div class="score-bar">
+                    <span>Negative</span>
+                    <div class="bar"><div style="width: {{ result.vader_scores.negative }}%;"></div></div>
+                    <span>{{ result.vader_scores.negative }}%</span>
+                </div>
+
+                <div class="score-bar">
+                    <span>Neutral</span>
+                    <div class="bar"><div style="width: {{ result.vader_scores.neutral }}%;"></div></div>
+                    <span>{{ result.vader_scores.neutral }}%</span>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Results
+                </button>
+                <button class="btn btn-outline" onclick="copyResults()">
+                    <i class="fas fa-copy"></i> Copy Results
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyResults() {
+            const reviewText = document.querySelector('.review-text p');
+            if (reviewText) {
+                const text = reviewText.textContent;
+                navigator.clipboard.writeText(text).then(function() {
+                    alert('✅ Review copied to clipboard!');
+                }).catch(function() {
+                    alert('❌ Failed to copy. Please select and copy manually.');
+                });
+            }
+        }
+    </script>
+    <script>
+    // Save review to localStorage for dashboard
+    (function() {
+        const result = {{ result|safe }};
+        if (result) {
+            let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+            
+            // Add timestamp
+            const reviewData = {
+                ...result,
+                timestamp: new Date().toISOString()
+            };
+            
+            // Add to beginning
+            reviews.unshift(reviewData);
+            
+            // Keep last 100
+            if (reviews.length > 100) {
+                reviews = reviews.slice(0, 100);
+            }
+            
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+        }
+    })();
+</script>
+
+</body>
+</html>

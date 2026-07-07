@@ -1,0 +1,443 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Review Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* --- RESET & BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            background: #111;
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 18px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo span {
+            color: #e67e22;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #e67e22;
+        }
+
+        /* --- HERO SECTION (img.jpg as background) --- */
+        .hero-section {
+            min-height: 100vh;
+            width: 100%;
+            background-image: url("{% static 'reviews/images/img.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding-top: 80px;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 60px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* --- LEFT SIDE: TEXT --- */
+        .hero-text {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .hero-text h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+
+        .hero-text h1 span {
+            color: #e67e22;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 28px;
+            color: #f0f0f0;
+            font-weight: 300;
+        }
+
+        /* --- RIGHT SIDE: REVIEW FORM (ANALYZER) --- */
+        .analyzer-card {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: fadeInUp 1.2s ease-out;
+        }
+
+        .analyzer-card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .analyzer-card h2 i {
+            color: #e67e22;
+            margin-right: 10px;
+        }
+
+        .analyzer-card .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 16px;
+            color: #ffffff;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+            min-height: 130px;
+        }
+
+        textarea::placeholder {
+            color: #64748b;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #e67e22;
+            box-shadow: 0 0 20px rgba(230, 126, 34, 0.15);
+        }
+
+        .sample-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 16px 0;
+            flex-wrap: wrap;
+        }
+
+        .sample-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .sample-btn:hover {
+            background: rgba(230, 126, 34, 0.25);
+            border-color: #e67e22;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            border: none;
+            border-radius: 14px;
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(230, 126, 34, 0.3);
+        }
+
+        /* --- SECOND SECTION (img1.jpg) --- */
+        .second-section {
+            min-height: 100vh;
+            width: 100%;
+            background-image: url("{% static 'reviews/images/img1.jpg' %}");
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 80px 60px;
+        }
+
+        .second-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .second-content {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            margin-left: auto;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            padding: 50px;
+            border-radius: 24px;
+            border-right: 6px solid #e67e22;
+            text-align: right;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .second-content h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 16px;
+        }
+
+        .second-content h2 span {
+            color: #e67e22;
+        }
+
+        .second-content p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #f0f0f0;
+            font-weight: 300;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .feature-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .feature-list li i {
+            color: #e67e22;
+        }
+
+        /* --- ANIMATION --- */
+        @keyframes fadeInUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding: 30px;
+            }
+            .hero-text h1 {
+                font-size: 3rem;
+            }
+            .analyzer-card {
+                padding: 25px;
+            }
+            .second-content {
+                margin-left: 0;
+                text-align: left;
+                border-right: none;
+                border-left: 6px solid #e67e22;
+            }
+            .feature-list li {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                gap: 15px;
+            }
+            .hero-text h1 {
+                font-size: 2.4rem;
+            }
+            .second-section {
+                padding: 40px 20px;
+            }
+            .second-content {
+                padding: 30px 20px;
+            }
+            .second-content h2 {
+                font-size: 2.2rem;
+            }
+            .sample-buttons {
+                flex-direction: column;
+            }
+            .sample-btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="logo">🍽️ Restaurant<span>Analyzer</span></div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard/">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- ===== HERO SECTION (img.jpg) ===== -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <!-- LEFT: Text -->
+            <div class="hero-text">
+                <h1>Analyze <span>Restaurant</span> Reviews</h1>
+                <p>Understand what customers really think about your restaurant using AI-powered sentiment analysis. Get instant insights on food quality, service, and more.</p>
+            </div>
+
+            <!-- RIGHT: Review Form -->
+            <div class="analyzer-card">
+                <h2><i class="fas fa-pizza-slice"></i> Enter Review</h2>
+                <p class="subtitle">Paste a customer review to analyze</p>
+
+                <form method="POST" action="/analyze/">
+                    {% csrf_token %}
+                    <textarea name="review" rows="5" placeholder="Example: 'The food was absolutely delicious! The pasta was perfectly cooked and the service was excellent. Will definitely come back again!'" required></textarea>
+
+                    <div class="sample-buttons">
+                        <button type="button" class="sample-btn" onclick="setSample('positive')">👍 Positive</button>
+                        <button type="button" class="sample-btn" onclick="setSample('negative')">👎 Negative</button>
+                        <button type="button" class="sample-btn" onclick="setSample('neutral')">😐 Neutral</button>
+                    </div>
+
+                    <button type="submit" class="analyze-btn">
+                        <i class="fas fa-microphone-alt"></i> Analyze Sentiment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SECOND SECTION (img1.jpg) ===== -->
+    <section class="second-section">
+        <div class="second-content">
+            <h2>Why <span>Analyze</span> Reviews?</h2>
+            <p>Understanding customer sentiment helps you improve food quality, service, and overall dining experience.</p>
+            <ul class="feature-list">
+                <li><i class="fas fa-utensils"></i> Identify popular dishes</li>
+                <li><i class="fas fa-concierge-bell"></i> Improve service quality</li>
+                <li><i class="fas fa-chart-line"></i> Track satisfaction trends</li>
+                <li><i class="fas fa-star"></i> Build better reputation</li>
+            </ul>
+        </div>
+    </section>
+
+    <script>
+        function setSample(type) {
+            const textarea = document.querySelector('textarea[name="review"]');
+            if (!textarea) return;
+
+            const samples = {
+                positive: "The food was absolutely delicious! The pasta was perfectly cooked and the service was excellent. Will definitely come back again!",
+                negative: "Terrible experience! Waited 45 minutes for cold food. The waiter was rude and the place was dirty. Very disappointed.",
+                neutral: "The restaurant has decent food. Service was okay. Prices are average. Nothing special but not bad either."
+            };
+
+            textarea.value = samples[type] || '';
+            textarea.dispatchEvent(new Event('input'));
+        }
+    </script>
+
+</body>
+</html>

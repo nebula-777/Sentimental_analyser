@@ -1,0 +1,599 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Restaurant Review Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #111;
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR (matching front page) --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 18px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo span {
+            color: #e67e22;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #e67e22;
+        }
+
+        .nav-links a.active {
+            color: #e67e22;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 120px 20px 40px;
+        }
+
+        .dashboard-header {
+            margin-bottom: 40px;
+        }
+
+        .dashboard-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .dashboard-header h1 span {
+            color: #e67e22;
+        }
+
+        .dashboard-header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            margin-top: 8px;
+        }
+
+        /* --- STATS CARDS --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(230, 126, 34, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card i {
+            font-size: 32px;
+            color: #e67e22;
+            margin-bottom: 12px;
+        }
+
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .stat-card.positive .stat-number { color: #10b981; }
+        .stat-card.negative .stat-number { color: #ef4444; }
+        .stat-card.neutral .stat-number { color: #f59e0b; }
+        .stat-card.total .stat-number { color: #e67e22; }
+
+        /* --- CHARTS SECTION --- */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .chart-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #e2e8f0;
+        }
+
+        .chart-card h3 i {
+            color: #e67e22;
+            margin-right: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+        }
+
+        /* --- REVIEWS LIST --- */
+        .reviews-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .reviews-section h2 i {
+            color: #e67e22;
+            margin-right: 12px;
+        }
+
+        .review-item {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 12px;
+            border-left: 4px solid #e67e22;
+            transition: all 0.3s ease;
+        }
+
+        .review-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .review-item .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .review-item .review-sentiment {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .review-item .review-sentiment .emoji {
+            font-size: 20px;
+        }
+
+        .review-item .review-rating {
+            color: #fbbf24;
+            font-size: 14px;
+        }
+
+        .review-item .review-text {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-top: 4px;
+        }
+
+        .review-item .review-confidence {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        /* Sentiment-specific borders */
+        .review-item.sentiment-positive { border-left-color: #10b981; }
+        .review-item.sentiment-negative { border-left-color: #ef4444; }
+        .review-item.sentiment-neutral { border-left-color: #f59e0b; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            color: #e67e22;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            color: #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                gap: 15px;
+            }
+            .dashboard-container {
+                padding: 100px 15px 30px;
+            }
+            .dashboard-header h1 {
+                font-size: 2.2rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .stat-number {
+                font-size: 1.8rem;
+            }
+            .review-item .review-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .stat-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="logo">🍽️ Restaurant<span>Analyzer</span></div>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/dashboard/" class="active">Dashboard</a></li>
+        </ul>
+    </nav>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="dashboard-container">
+        <div class="dashboard-header">
+            <h1>📊 Review <span>Dashboard</span></h1>
+            <p>Track and analyze all your restaurant reviews in one place</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card total">
+                <i class="fas fa-receipt"></i>
+                <div class="stat-number" id="totalReviews">0</div>
+                <div class="stat-label">Total Reviews</div>
+            </div>
+            <div class="stat-card positive">
+                <i class="fas fa-smile"></i>
+                <div class="stat-number" id="positiveCount">0</div>
+                <div class="stat-label">Positive</div>
+            </div>
+            <div class="stat-card negative">
+                <i class="fas fa-frown"></i>
+                <div class="stat-number" id="negativeCount">0</div>
+                <div class="stat-label">Negative</div>
+            </div>
+            <div class="stat-card neutral">
+                <i class="fas fa-meh"></i>
+                <div class="stat-number" id="neutralCount">0</div>
+                <div class="stat-label">Neutral</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-pie"></i> Sentiment Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-bar"></i> Sentiment Trends</h3>
+                <div class="chart-container">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews List -->
+        <div class="reviews-section">
+            <h2><i class="fas fa-list-ul"></i> All Reviews</h2>
+            <div id="reviewsList">
+                <div class="empty-state">
+                    <i class="fas fa-inbox"></i>
+                    <h3>No Reviews Yet</h3>
+                    <p>Start analyzing reviews to see them here!</p>
+                    <a href="/" style="display:inline-block; margin-top:16px; padding:10px 28px; background:#e67e22; color:#fff; border-radius:50px; text-decoration:none; font-weight:600;">Analyze a Review</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CHART.JS ===== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // -------- LOAD REVIEWS FROM localStorage --------
+        function loadReviews() {
+            let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+            
+            // If no reviews, show empty state
+            if (reviews.length === 0) {
+                document.getElementById('reviewsList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <h3>No Reviews Yet</h3>
+                        <p>Start analyzing reviews to see them here!</p>
+                        <a href="/" style="display:inline-block; margin-top:16px; padding:10px 28px; background:#e67e22; color:#fff; border-radius:50px; text-decoration:none; font-weight:600;">Analyze a Review</a>
+                    </div>
+                `;
+                updateStats([]);
+                return;
+            }
+
+            // Update stats
+            updateStats(reviews);
+
+            // Display reviews
+            const container = document.getElementById('reviewsList');
+            container.innerHTML = reviews.map(function(review, index) {
+                const sentimentClass = review.sentiment.toLowerCase();
+                const stars = getStars(review.predicted_rating);
+                return `
+                    <div class="review-item sentiment-${sentimentClass}">
+                        <div class="review-header">
+                            <div class="review-sentiment">
+                                <span class="emoji">${review.sentiment_emoji}</span>
+                                <span>${review.sentiment}</span>
+                            </div>
+                            <div class="review-rating">
+                                ${stars}
+                                <span style="color:#94a3b8; font-size:12px;">${review.predicted_rating.toFixed(1)}/5</span>
+                            </div>
+                        </div>
+                        <div class="review-text">"${review.original_review}"</div>
+                        <div class="review-confidence">Confidence: ${review.confidence.toFixed(1)}%</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Draw charts
+            drawCharts(reviews);
+        }
+
+        // -------- UPDATE STATS --------
+        function updateStats(reviews) {
+            const total = reviews.length;
+            const positive = reviews.filter(r => r.sentiment === 'Positive').length;
+            const negative = reviews.filter(r => r.sentiment === 'Negative').length;
+            const neutral = reviews.filter(r => r.sentiment === 'Neutral').length;
+
+            document.getElementById('totalReviews').textContent = total;
+            document.getElementById('positiveCount').textContent = positive;
+            document.getElementById('negativeCount').textContent = negative;
+            document.getElementById('neutralCount').textContent = neutral;
+        }
+
+        // -------- GET STARS --------
+        function getStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.round(rating)) {
+                    stars += '<i class="fas fa-star"></i>';
+                } else {
+                    stars += '<i class="far fa-star"></i>';
+                }
+            }
+            return stars;
+        }
+
+        // -------- DRAW CHARTS --------
+        let sentimentChartInstance = null;
+        let trendChartInstance = null;
+
+        function drawCharts(reviews) {
+            const total = reviews.length;
+            const positive = reviews.filter(r => r.sentiment === 'Positive').length;
+            const negative = reviews.filter(r => r.sentiment === 'Negative').length;
+            const neutral = reviews.filter(r => r.sentiment === 'Neutral').length;
+
+            // -------- Sentiment Pie Chart --------
+            const ctx1 = document.getElementById('sentimentChart').getContext('2d');
+            
+            if (sentimentChartInstance) {
+                sentimentChartInstance.destroy();
+            }
+
+            sentimentChartInstance = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Positive', 'Negative', 'Neutral'],
+                    datasets: [{
+                        data: [positive, negative, neutral],
+                        backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                padding: 15,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+
+            // -------- Trend Chart (if more than 1 review) --------
+            const ctx2 = document.getElementById('trendChart').getContext('2d');
+
+            if (trendChartInstance) {
+                trendChartInstance.destroy();
+            }
+
+            // Use review indices as x-axis
+            const labels = reviews.map(function(_, i) { return 'Review ' + (i + 1); });
+            const ratings = reviews.map(function(r) { return r.predicted_rating; });
+
+            trendChartInstance = new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Rating',
+                        data: ratings,
+                        backgroundColor: ratings.map(function(r) {
+                            if (r >= 4) return '#10b981';
+                            if (r >= 2.5) return '#f59e0b';
+                            return '#ef4444';
+                        }),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 5,
+                            ticks: {
+                                color: '#64748b',
+                                stepSize: 1
+                            },
+                            grid: {
+                                color: 'rgba(255,255,255,0.05)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#64748b',
+                                maxRotation: 45,
+                                autoSkip: true,
+                                maxTicksLimit: 20
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // -------- SAVE REVIEW TO localStorage (called from analyze page) --------
+        // This function is called from analyze.html when a review is analyzed
+        function saveReviewToLocalStorage(result) {
+            let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+            
+            // Add timestamp
+            result.timestamp = new Date().toISOString();
+            
+            // Add to beginning (newest first)
+            reviews.unshift(result);
+            
+            // Keep only last 100 reviews
+            if (reviews.length > 100) {
+                reviews = reviews.slice(0, 100);
+            }
+            
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+        }
+
+        // -------- LOAD ON PAGE LOAD --------
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReviews();
+        });
+
+        // -------- EXPOSE saveReviewToLocalStorage globally --------
+        window.saveReviewToLocalStorage = saveReviewToLocalStorage;
+    </script>
+
+</body>
+</html>
